@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pneumonia Detection</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        input {
+            margin-top: 10px;
+            padding: 8px;
+            width: 80%;
+        }
+
+        button {
+            padding: 10px;
+            margin-top: 15px;
+            background: black;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 80%;
+        }
+
+        img {
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .normal {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pneumonia {
+            color: red;
+            font-weight: bold;
+        }
+
+        .bar {
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .fill {
+            height: 100%;
+            background: green;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Pneumonia Detection</h1>
+
+<img src="{{ url_for('static', filename='pneumonia.jpg') }}" width="250">
+
+<div class="box">
+
+<form action="/predict" method="post" enctype="multipart/form-data">
+
+    <input type="text" name="patient_name" placeholder="Enter Patient Name" required>
+
+    <br>
+
+    <input type="file" name="file" onchange="preview(event)" required>
+
+    <br>
+
+    <img id="img" style="display:none;">
+
+    <br>
+    <button type="submit">Predict</button>
+
+</form>
+
+{% if prediction %}
+
+    <h2 class="{{ 'normal' if prediction=='NORMAL' else 'pneumonia' }}">
+        {{ prediction }}
+    </h2>
+
+    <p>Confidence: {{ confidence }}%</p>
+
+    <div class="bar">
+        <div class="fill" style="width: {{ confidence }}%;"></div>
+    </div>
+
+    <br>
+
+    <form action="/download" method="post">
+        <input type="hidden" name="prediction" value="{{ prediction }}">
+        <input type="hidden" name="confidence" value="{{ confidence }}">
+        <input type="hidden" name="patient_name" value="{{ patient_name }}">
+        <input type="hidden" name="image_path" value="{{ image_path }}">
+        <button type="submit">Download Report</button>
+    </form>
+
+{% endif %}
+
+</div>
+
+<script>
+function preview(event){
+    var img = document.getElementById('img');
+    img.src = URL.createObjectURL(event.target.files[0]);
+    img.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
